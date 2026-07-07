@@ -13,16 +13,19 @@ export async function reviewCredential(adminId: string, credentialId: string, in
   if (!credential) throw new Error("CREDENTIAL_NOT_FOUND");
   if (credential.reviewedAt) throw new Error("ALREADY_REVIEWED");
 
-  await prisma.credential.update({
-    where: { id: credentialId },
-    data: { reviewedByAdminId: adminId, reviewNote: input.reviewNote ?? null, reviewedAt: new Date() },
-  });
+  const [, workerSkill] = await prisma.$transaction([
+    prisma.credential.update({
+      where: { id: credentialId },
+      data: { reviewedByAdminId: adminId, reviewNote: input.reviewNote ?? null, reviewedAt: new Date() },
+    }),
+    prisma.workerSkill.update({
+      where: { id: credential.workerSkillId },
+      data: {
+        verificationStatus: input.decision,
+        verifiedAt: input.decision === "VERIFIED" ? new Date() : null,
+      },
+    }),
+  ]);
 
-  return prisma.workerSkill.update({
-    where: { id: credential.workerSkillId },
-    data: {
-      verificationStatus: input.decision,
-      verifiedAt: input.decision === "VERIFIED" ? new Date() : null,
-    },
-  });
+  return workerSkill;
 }

@@ -50,6 +50,6 @@ export const directoryQuerySchema = z.object({
   skillCategory: z.string().optional(),
   region: z.string().optional(),
   city: z.string().optional(),
-  verifiedOnly: z.coerce.boolean().optional(),
+  verifiedOnly: z.union([z.boolean(), z.enum(["true", "false"]).transform((v) => v === "true")]).optional(),
 });
 export type DirectoryQuery = z.infer<typeof directoryQuerySchema>;

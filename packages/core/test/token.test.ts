@@ -10,6 +10,6 @@ describe("token", () => {
   });
 
   it("throws on a tampered token", () => {
-    expect(() => verifyToken("not.a.token")).toThrow();
+    expect(() => verifyToken("not.a.token")).toThrow("INVALID_CREDENTIALS");
   });
 });

@@ -40,4 +40,24 @@ describe("verification.service", () => {
     await reviewCredential(adminId, credentialId, { decision: "VERIFIED" });
     await expect(reviewCredential(adminId, credentialId, { decision: "REJECTED" })).rejects.toThrow("ALREADY_REVIEWED");
   });
+
+  it("supports reject -> resubmit -> approve ending VERIFIED", async () => {
+    const { userId } = await registerWorker({ email: "resub@x.com", password: "secret123", fullName: "Resub" });
+    const admin = await prisma.user.create({ data: { email: "admin2@x.com", passwordHash: "x", role: "ADMIN" } });
+    const skill = await prisma.skill.create({ data: { name: "Electrical NC II", category: "Electrical" } });
+
+    const first = await addSkillWithCredential(userId, { skillId: skill.id, credentialType: "TESDA_NC", certNumber: "NC-1" });
+    const rejected = await reviewCredential(admin.id, first.credentialId, { decision: "REJECTED", reviewNote: "blurry" });
+    expect(rejected.verificationStatus).toBe("REJECTED");
+
+    const second = await addSkillWithCredential(userId, { skillId: skill.id, credentialType: "TESDA_NC", certNumber: "NC-2" });
+    expect(second.workerSkillId).toBe(first.workerSkillId);
+
+    const pendingAfterResubmit = await prisma.workerSkill.findUnique({ where: { id: second.workerSkillId } });
+    expect(pendingAfterResubmit?.verificationStatus).toBe("PENDING");
+
+    const approved = await reviewCredential(admin.id, second.credentialId, { decision: "VERIFIED" });
+    expect(approved.verificationStatus).toBe("VERIFIED");
+    expect(approved.verifiedAt).not.toBeNull();
+  });
 });

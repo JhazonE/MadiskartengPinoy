@@ -16,6 +16,12 @@ export function signToken(payload: TokenPayload): string {
 }
 
 export function verifyToken(token: string): TokenPayload {
-  const decoded = jwt.verify(token, secret()) as jwt.JwtPayload;
+  const key = secret();
+  let decoded: jwt.JwtPayload;
+  try {
+    decoded = jwt.verify(token, key) as jwt.JwtPayload;
+  } catch {
+    throw new Error("INVALID_CREDENTIALS");
+  }
   return { userId: decoded.userId as string, role: decoded.role as "WORKER" | "ADMIN" };
 }
