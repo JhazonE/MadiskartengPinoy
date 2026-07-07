@@ -23,13 +23,13 @@ export async function apiFetch<T>(path: string, opts: Options = {}): Promise<T> 
     body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
   });
 
-  let data: unknown = null;
+  let text = "";
   try {
-    const text = await res.text();
-    data = text ? JSON.parse(text) : null;
+    text = await res.text();
   } catch {
-    data = null;
+    text = "";
   }
+  const data = text ? JSON.parse(text) : null;
   if (!res.ok) {
     const errorField = (data as { error?: unknown } | null)?.error;
     const message = typeof errorField === "string" ? errorField : `HTTP_${res.status}`;
