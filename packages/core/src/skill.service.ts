@@ -22,3 +22,10 @@ export async function addSkillWithCredential(userId: string, input: AddSkillInpu
 
   return { workerSkillId: workerSkill.id, credentialId: credential.id };
 }
+
+export async function listSkills() {
+  return prisma.skill.findMany({
+    select: { id: true, name: true, category: true },
+    orderBy: [{ category: "asc" }, { name: "asc" }],
+  });
+}

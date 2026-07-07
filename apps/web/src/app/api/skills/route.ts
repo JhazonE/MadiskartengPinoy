@@ -1,7 +1,15 @@
 import { NextRequest } from "next/server";
 import { addSkillSchema } from "@mp/shared";
-import { addSkillWithCredential } from "@mp/core";
+import { addSkillWithCredential, listSkills } from "@mp/core";
 import { json, errorResponse, requireAuth } from "@/lib/http";
+
+export async function GET() {
+  try {
+    return json(await listSkills());
+  } catch (e) {
+    return errorResponse(e);
+  }
+}
 
 export async function POST(req: NextRequest) {
   try {
