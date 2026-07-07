@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  WORKER
+  ADMIN
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum CredentialType {
+  TESDA_NC
+  CERTIFICATE
+  DIPLOMA
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(WORKER)
+  profile      WorkerProfile?
+  reviewed     Credential[] @relation("reviewer")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model WorkerProfile {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id])
+  fullName            String
+  phone               String?
+  region              String?
+  city                String?
+  bio                 String?
+  primarySkillCategory String?
+  skills              WorkerSkill[]
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model Skill {
+  id       String @id @default(cuid())
+  name     String @unique
+  category String
+  workers  WorkerSkill[]
+}
+
+model WorkerSkill {
+  id                 String   @id @default(cuid())
+  workerProfileId    String
+  workerProfile      WorkerProfile @relation(fields: [workerProfileId], references: [id])
+  skillId            String
+  skill              Skill    @relation(fields: [skillId], references: [id])
+  verificationStatus VerificationStatus @default(PENDING)
+  verifiedAt         DateTime?
+  credentials        Credential[]
+  @@unique([workerProfileId, skillId])
+}
+
+model Credential {
+  id                String   @id @default(cuid())
+  workerSkillId     String
+  workerSkill       WorkerSkill @relation(fields: [workerSkillId], references: [id])
+  type              CredentialType
+  fileUrl           String?
+  certNumber        String?
+  reviewedByAdminId String?
+  reviewedBy        User?    @relation("reviewer", fields: [reviewedByAdminId], references: [id])
+  reviewNote        String?
+  submittedAt       DateTime @default(now())
+  reviewedAt        DateTime?
+}
