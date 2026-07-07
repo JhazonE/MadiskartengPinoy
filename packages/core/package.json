@@ -1,0 +1,18 @@
+{
+  "name": "@mp/core",
+  "version": "0.0.0",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": { "test": "vitest run" },
+  "dependencies": {
+    "@mp/db": "workspace:*",
+    "@mp/shared": "workspace:*",
+    "argon2": "^0.41.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "@types/jsonwebtoken": "^9.0.0",
+    "vitest": "^2.1.0",
+    "dotenv": "^16.4.0"
+  }
+}
