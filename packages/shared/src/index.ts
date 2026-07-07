@@ -5,14 +5,14 @@ export const VERIFICATION_STATUSES = ["PENDING", "VERIFIED", "REJECTED"] as cons
 export const CREDENTIAL_TYPES = ["TESDA_NC", "CERTIFICATE", "DIPLOMA"] as const;
 
 export const registerSchema = z.object({
-  email: z.string().email(),
+  email: z.email(),
   password: z.string().min(8),
   fullName: z.string().min(1),
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
 
 export const loginSchema = z.object({
-  email: z.string().email(),
+  email: z.email(),
   password: z.string().min(1),
 });
 export type LoginInput = z.infer<typeof loginSchema>;
@@ -31,7 +31,7 @@ export const addSkillSchema = z
   .object({
     skillId: z.string().min(1),
     credentialType: z.enum(CREDENTIAL_TYPES),
-    fileUrl: z.string().url().optional(),
+    fileUrl: z.url().optional(),
     certNumber: z.string().optional(),
   })
   .refine((v) => (v.credentialType === "TESDA_NC" ? !!v.certNumber : !!v.fileUrl), {
