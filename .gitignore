@@ -1,5 +1,29 @@
+# dependencies
 node_modules/
+.pnpm-store/
+
+# env / secrets
 .env
-.next/
+.env.test
+.env.local
+.env*.local
+
+# build output
 dist/
+.next/
+out/
+*.tsbuildinfo
+
+# test / coverage
+coverage/
+
+# logs
 *.log
+pnpm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# superpowers scratch
+.superpowers/
