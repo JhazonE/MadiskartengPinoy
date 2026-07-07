@@ -8,12 +8,14 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@hookform/resolvers": "^5.4.0",
     "@mp/core": "workspace:*",
     "@mp/db": "workspace:*",
     "@mp/shared": "workspace:*",
     "next": "^16.2.10",
     "react": "^19.2.7",
-    "react-dom": "^19.2.7"
+    "react-dom": "^19.2.7",
+    "react-hook-form": "^7.81.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.2",
