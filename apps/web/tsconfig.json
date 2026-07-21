@@ -12,10 +12,9 @@
       }
     ],
     "noEmit": true,
-    "baseUrl": "src",
     "paths": {
       "@/*": [
-        "*"
+        "./src/*"
       ]
     },
     "allowJs": true,
