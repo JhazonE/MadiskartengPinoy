@@ -4,9 +4,12 @@ import { RouteGuard } from "@/lib/route-guard";
 import { useAuth } from "@/lib/auth-context";
 import { apiFetch } from "@/lib/api-client";
 import { ProfileForm } from "@/components/worker/profile-form";
+import { SkillList } from "@/components/worker/skill-list";
+import { AddSkillModal } from "@/components/worker/add-skill-modal";
 import type { ProfileInput } from "@mp/shared";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
+import { Button } from "@/components/ui/button";
 
 export interface WorkerSkillRow { id: string; verificationStatus: "PENDING" | "VERIFIED" | "REJECTED"; skill: { id: string; name: string; category: string } }
 export interface WorkerProfileData extends ProfileInput { id: string; skills: WorkerSkillRow[] }
@@ -20,6 +23,7 @@ function DashboardInner() {
   const token = session!.token;
   const [profile, setProfile] = useState<WorkerProfileData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showAdd, setShowAdd] = useState(false);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -41,7 +45,14 @@ function DashboardInner() {
           <ProfileForm initial={toFormValues(profile)} token={token} onSaved={load} />
         </Card>
       </section>
-      {/* Skills section added in Task 9 */}
+      <section>
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-bold">Your skills</h2>
+          <Button onClick={() => setShowAdd(true)}>Add skill</Button>
+        </div>
+        <Card className="mt-4"><SkillList skills={profile.skills} /></Card>
+      </section>
+      {showAdd && <AddSkillModal token={token} onAdded={load} onClose={() => setShowAdd(false)} />}
     </div>
   );
 }
