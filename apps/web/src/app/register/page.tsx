@@ -27,7 +27,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-sm">
+    <div className="mx-auto max-w-sm px-4 py-12">
       <h1 className="text-2xl font-bold">Create your worker account</h1>
       <form noValidate onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
         <div>

@@ -25,12 +25,43 @@ describe("DirectoryView", () => {
     expect(await screen.findByText(/no workers/i)).toBeTruthy();
   });
 
+  it("shows an error alert, not an empty state, when the request fails", async () => {
+    // Only the directory request fails; the skills catalog still resolves.
+    apiFetch.mockImplementation((path: string) =>
+      String(path).startsWith("/api/directory")
+        ? Promise.reject(new Error("network down"))
+        : Promise.resolve([]),
+    );
+    render(<DirectoryView />);
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toMatch(/couldn't load the directory/i);
+    expect(screen.queryByText(/no workers match/i)).toBeNull();
+  });
+
+  it("populates the category dropdown from the skills catalog", async () => {
+    apiFetch.mockImplementation((path: string) => {
+      if (String(path).startsWith("/api/skills")) {
+        return Promise.resolve([
+          { id: "s1", name: "Electrical Installation NC II", category: "Electrical" },
+          { id: "s2", name: "Pipefitting NC II", category: "Plumbing" },
+          { id: "s3", name: "Wiring NC I", category: "Electrical" },
+        ]);
+      }
+      return Promise.resolve([]);
+    });
+    render(<DirectoryView />);
+    const select = await screen.findByLabelText(/skill category/i);
+    await waitFor(() => expect(screen.getByRole("option", { name: "Electrical" })).toBeTruthy());
+    // Deduplicated: two Electrical skills yield one option.
+    expect(select.querySelectorAll("option")).toHaveLength(3);
+  });
+
   it("passes the verifiedOnly filter into the query", async () => {
     apiFetch.mockResolvedValue([]);
     render(<DirectoryView />);
     await waitFor(() => expect(apiFetch).toHaveBeenCalled());
     apiFetch.mockClear();
-    await userEvent.click(screen.getByLabelText(/verified only/i));
+    await userEvent.click(screen.getByRole("switch", { name: /verified only/i }));
     await waitFor(() => expect(String(apiFetch.mock.calls.at(-1)?.[0])).toContain("verifiedOnly=true"));
   });
 });

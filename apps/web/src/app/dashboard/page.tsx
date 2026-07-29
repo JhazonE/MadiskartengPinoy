@@ -38,7 +38,7 @@ function DashboardInner() {
   if (!profile) return <p>Could not load your profile.</p>;
 
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">
       <section>
         <h1 className="text-2xl font-bold">Your profile</h1>
         <Card className="mt-4">

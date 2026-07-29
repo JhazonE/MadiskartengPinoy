@@ -5,7 +5,10 @@
   "types": "./src/index.ts",
   "scripts": {
     "test": "vitest run",
-    "smoke": "tsx scripts/smoke.mjs"
+    "smoke": "tsx scripts/smoke.mjs",
+    "admin:create": "tsx scripts/create-admin.mjs",
+    "users:list": "tsx scripts/list-users.mjs",
+    "seed:dev": "tsx scripts/seed-dev.mjs"
   },
   "dependencies": {
     "@mp/db": "workspace:*",

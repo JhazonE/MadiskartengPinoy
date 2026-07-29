@@ -1,11 +1,76 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand: #1d4ed8;      /* trust blue */
-  --color-brand-dark: #1e3a8a;
-  --color-accent: #d97706;     /* warm amber CTA */
-  --color-verified: #16a34a;   /* green verified */
+  /* Core palette — warm paper, deep navy ink, and a green reserved for trust. */
+  --color-ink: #0f1b2d;
+  --color-ink-soft: #1c2c44;
+  --color-slate: #5a6b7f;
+  --color-paper: #f7f5f0;
+  --color-paper-dim: #efebe3;
+  --color-card: #ffffff;
+  --color-line: #e2ddd3;
+  --color-line-strong: #cfc7b8;
+
+  /* Verification green. Used only where something is actually verified. */
+  --color-seal: #0f7b4a;
+  --color-seal-tint: #e8f3ec;
+  --color-seal-line: #b8dcc7;
+
+  /* Amber. Primary actions only, kept scarce so it stays meaningful. */
+  --color-sun: #e8a33d;
+  --color-sun-dark: #c9852a;
+
+  --color-danger: #b3261e;
+  --color-danger-tint: #fdeceb;
+
+  /* Legacy aliases — existing surfaces still reference these. */
+  --color-brand: #0f1b2d;
+  --color-brand-dark: #0a1220;
+  --color-accent: #e8a33d;
+  --color-verified: #0f7b4a;
+
+  --font-display: var(--font-bricolage), "Inter", system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  --radius-card: 14px;
+  --shadow-raise: 0 1px 2px rgb(15 27 45 / 0.05), 0 1px 3px rgb(15 27 45 / 0.06);
+  --shadow-lift: 0 10px 24px -12px rgb(15 27 45 / 0.28), 0 2px 6px rgb(15 27 45 / 0.06);
 }
 
-html { -webkit-text-size-adjust: 100%; }
-body { @apply bg-gray-50 text-gray-900 antialiased; }
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  @apply bg-paper text-ink antialiased;
+  font-family: var(--font-sans);
+}
+
+/* Display type is set tight and dense; it carries the page's personality. */
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+
+/* Provenance lines read as a record, not as marketing copy. */
+.provenance {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

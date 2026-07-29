@@ -23,7 +23,8 @@ loadEnv({ path: path.join(here, "..", "..", "..", ".env"), quiet: true });
 const { prisma } = await import("../../db/src/index.ts");
 const { hashPassword } = await import("../src/password.ts");
 
-const BASE = "http://localhost:3000";
+// Override with SMOKE_BASE_URL when the dev server is on a non-default port.
+const BASE = process.env.SMOKE_BASE_URL ?? "http://localhost:3000";
 
 const stamp = Date.now();
 const WORKER_EMAIL = `smoke.worker.${stamp}@example.com`;
@@ -81,6 +82,14 @@ async function main() {
   const add = await api("/api/skills", { method: "POST", token: workerToken, body: { skillId: tesdaSkill.id, credentialType: "TESDA_NC", certNumber: `NC-${stamp}` } });
   check("add skill -> 201", add.status === 201, `status ${add.status}`);
 
+  // A second skill that is deliberately never reviewed, so [8c] can prove the
+  // public profile hides PENDING credentials.
+  const secondSkill = Array.isArray(catalog.data) ? catalog.data.find((s) => s.id !== tesdaSkill.id) : null;
+  if (secondSkill) {
+    const addPending = await api("/api/skills", { method: "POST", token: workerToken, body: { skillId: secondSkill.id, credentialType: "TESDA_NC", certNumber: `NC-PENDING-${stamp}` } });
+    check("add a second skill left PENDING -> 201", addPending.status === 201, `${secondSkill.name}`);
+  }
+
   console.log("\n[4] Directory before approval");
   const beforeAll = await api(`/api/directory?city=${encodeURIComponent(CITY)}`);
   check("worker appears in unfiltered directory", Array.isArray(beforeAll.data) && beforeAll.data.length === 1, `${beforeAll.data?.length} result(s)`);
@@ -120,6 +129,27 @@ async function main() {
   // badge when .length > 0 and lists each name.
   check("row carries a non-empty verifiedSkills[] (drives the Verified badge)", Array.isArray(row?.verifiedSkills) && row.verifiedSkills.length > 0, `verifiedSkills=${JSON.stringify(row?.verifiedSkills)}`);
   check("verified skill is the one that was approved", row?.verifiedSkills?.includes("Plumbing NC II"), `${JSON.stringify(row?.verifiedSkills)}`);
+
+  console.log("\n[8b] Home hero featured credentials");
+  const featured = await api("/api/directory/featured");
+  check("featured -> 200 with an array", featured.status === 200 && Array.isArray(featured.data), `status ${featured.status}`);
+  // The worker just approved is the most recent verification, so it leads.
+  const mineFeatured = featured.data?.find((f) => f.city === CITY);
+  check("the just-approved credential is featured", Boolean(mineFeatured), mineFeatured ? `${mineFeatured.fullName} — ${mineFeatured.skillName}` : "not found");
+  check("featured row carries credential provenance", Boolean(mineFeatured?.credentialType && mineFeatured?.verifiedAt), `type=${mineFeatured?.credentialType} verifiedAt=${mineFeatured?.verifiedAt}`);
+  check("featured never exposes an unverified credential", (featured.data ?? []).every((f) => Boolean(f.verifiedAt)), `${featured.data?.length} row(s)`);
+
+  console.log("\n[8c] Public worker detail page");
+  const detail = await api(`/api/directory/${row.id}`);
+  check("detail -> 200", detail.status === 200, `status ${detail.status}`);
+  check("detail carries the public profile", detail.data?.fullName === "Smoke Test Worker" && detail.data?.city === CITY, `${detail.data?.fullName} — ${detail.data?.city}`);
+  const detailNames = (detail.data?.verifiedSkills ?? []).map((s) => s.name);
+  check("detail lists the approved skill with provenance", detail.data?.verifiedSkills?.[0]?.credentialType === "TESDA_NC" && Boolean(detail.data?.verifiedSkills?.[0]?.verifiedAt), `${JSON.stringify(detailNames)}`);
+  // The second skill was submitted but never reviewed: it must not be public.
+  check("detail HIDES the still-pending skill", detailNames.length === 1 && !JSON.stringify(detail.data).includes(`NC-PENDING-${stamp}`), `${JSON.stringify(detailNames)}`);
+  check("detail never leaks admin review fields", !JSON.stringify(detail.data).includes("reviewNote") && !JSON.stringify(detail.data).includes("reviewedByAdminId"));
+  const missing = await api("/api/directory/definitely-not-a-real-id");
+  check("unknown worker id -> 404", missing.status === 404, `status ${missing.status}`);
 
   console.log("\n[9] Cleanup");
   const worker = await prisma.user.findUnique({ where: { email: WORKER_EMAIL }, include: { profile: true } });

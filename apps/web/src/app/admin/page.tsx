@@ -6,7 +6,7 @@ import { ReviewQueue } from "@/components/admin/review-queue";
 function AdminInner() {
   const { session } = useAuth();
   return (
-    <div className="space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-8">
       <h1 className="text-2xl font-bold">Verification queue</h1>
       <ReviewQueue token={session!.token} />
     </div>

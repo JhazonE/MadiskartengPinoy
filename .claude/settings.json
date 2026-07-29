@@ -1,0 +1,27 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm --filter @mp/web test review-queue)",
+      "Bash(node -e ' *)",
+      "Bash(curl -s http://localhost:3000/api/skills --max-time 60)",
+      "Bash(node -e \"console.log\\('DATABASE_URL from apps/web cwd:', process.env.DATABASE_URL ?? 'UNDEFINED'\\)\")",
+      "Bash(pnpm --filter @mp/web dev)",
+      "Bash(curl -s -o /dev/null -w \"warmup / -> %{http_code}\\\\n\" http://localhost:3000/ --max-time 120)",
+      "Bash(curl -s -w \"\\\\nstatus: %{http_code}\\\\n\" http://localhost:3000/api/skills --max-time 90)",
+      "Bash(node \"C:/Users/Admin/AppData/Local/Temp/claude/d--BHAGOH-PROJECT-Madiskarteng-Pinoy-app/f4230463-698f-481d-99ce-ebc6850b993f/scratchpad/smoke.mjs\")",
+      "Bash(cp \"C:/Users/Admin/AppData/Local/Temp/claude/d--BHAGOH-PROJECT-Madiskarteng-Pinoy-app/f4230463-698f-481d-99ce-ebc6850b993f/scratchpad/smoke.mjs\" packages/db/smoke-tmp.mjs)",
+      "Bash(node packages/db/smoke-tmp.mjs)",
+      "Bash(cp \"C:/Users/Admin/AppData/Local/Temp/claude/d--BHAGOH-PROJECT-Madiskarteng-Pinoy-app/f4230463-698f-481d-99ce-ebc6850b993f/scratchpad/smoke.mjs\" packages/core/smoke-tmp.mjs)",
+      "Bash(pnpm --filter @mp/core exec tsx smoke-tmp.mjs)",
+      "Bash(curl -s -o /dev/null -w \"warmup -> %{http_code}\\\\n\" http://localhost:3000/api/skills --max-time 150)",
+      "Bash(pnpm --filter @mp/core smoke)",
+      "Bash(echo \"=== exit: $? ===\")",
+      "Bash(echo \"=== tsc exit: $? ===\")",
+      "Bash(grep -n \"^### Task\\\\|^## \\\\|^---$\" docs/superpowers/plans/2026-07-07-web-ui.md)",
+      "Bash(curl -s -o /dev/null -w \"GET / -> %{http_code}\\\\n\" http://localhost:3000/)",
+      "Bash(curl -s -o /dev/null -w \"GET /api/skills -> %{http_code}\\\\n\" http://localhost:3000/api/skills)",
+      "mcp__plugin_playwright_playwright__browser_take_screenshot",
+      "Bash(pnpm --filter @mp/core admin:create beulahinformationtech@gmail.com \"AdminMP2026!\")"
+    ]
+  }
+}
